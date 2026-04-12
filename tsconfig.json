@@ -7,7 +7,6 @@
     "target": "es6",
     "declaration": true,
     "declarationDir": "dist",
-    "baseUrl": "./src",
     "skipLibCheck": true,
     "strictNullChecks": false,
     "noImplicitAny": false,

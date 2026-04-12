@@ -1,4 +1,4 @@
-import type { SmartUnitBase } from 'SmartUnitBase'
+import type { SmartUnitBase } from './SmartUnitBase'
 
 export type FractionDigits =
   | number
