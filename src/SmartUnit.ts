@@ -27,14 +27,23 @@ export class SmartUnit<U extends string = string> extends SmartUnitBase<U> {
     if (Number.isNaN(num)) throw new Error(ERROR_NAN_INPUT)
     const unitDigitsLen = this.unitDigits.length
     const isNegative = num < 0
-    let absNum = isNegative ? -num : num
+    let digitProduct = 1
+    const initAbsNum = isNegative ? -num : num
+    let absNum = initAbsNum
     let i = 0
     while (i < unitDigitsLen) {
       const digit = this.unitDigits[i]
-      if (absNum < digit * this.threshold) {
-        break
+      if (fractionDigits === undefined) {
+        if (absNum < digit * this.threshold) {
+          break
+        }
+      } else {
+        if (+this.formatNumber(absNum, fractionDigits) < digit * this.threshold) {
+          break
+        }
       }
-      absNum /= digit
+      digitProduct *= digit
+      absNum = initAbsNum / digitProduct
       i++
     }
     const result = isNegative ? -absNum : absNum

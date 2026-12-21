@@ -117,3 +117,16 @@ describe('BigInt input tests (high precision mode)', () => {
     expect(su.format(BigInt('1000000000000000000000000'))).toEqual('1000000000Tm')
   })
 })
+
+// 进位边界与浮点精度测试（高精度模式）
+describe('Unit boundary and floating point precision tests (high precision mode)', () => {
+  it('should carry to next unit after rounding fraction digits', () => {
+    const size = new SmartUnitPrecision(['B', 'KB', 'MB', 'GB', 'TB'], { baseDigit: 1024 })
+    expect(size.format(1048575, 2)).toEqual('1.00MB')
+  })
+
+  it('should avoid floating point error in unit conversion', () => {
+    const length = new SmartUnitPrecision(['mm', 10, 'cm', 100, 'm', 1000, 'km'])
+    expect(length.format(999999)).toEqual('999.999m')
+  })
+})

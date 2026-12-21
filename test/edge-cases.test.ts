@@ -47,3 +47,16 @@ describe('Empty string unit tests', () => {
     expect(su.format(1000000)).toEqual('1M')
   })
 })
+
+// 进位边界与浮点精度测试
+describe('Unit boundary and floating point precision tests', () => {
+  it('should carry to next unit after rounding fraction digits', () => {
+    const size = new SmartUnit(['B', 'KB', 'MB', 'GB', 'TB'], { baseDigit: 1024 })
+    expect(size.format(1048575, 2)).toEqual('1.00MB')
+  })
+
+  it('should avoid floating point error in unit conversion', () => {
+    const length = new SmartUnit(['mm', 10, 'cm', 100, 'm', 1000, 'km'])
+    expect(length.format(999999)).toEqual('999.999m')
+  })
+})

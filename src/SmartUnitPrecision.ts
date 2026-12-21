@@ -43,19 +43,33 @@ export class SmartUnitPrecision<U extends string = string> extends SmartUnitBase
    * @param fractionDigits - Decimal precision configuration
    * @returns The FormattedValue object containing the number, unit, and decimal instance
    */
-  getUnit(num: NumPrecision): FormattedValuePrecision<U> {
+  getUnit(
+    num: NumPrecision,
+    fractionDigits: FractionDigits = this.fractionDigits,
+  ): FormattedValuePrecision<U> {
     if (Number.isNaN(num)) throw new Error(ERROR_NAN_INPUT)
     const unitDigitsLen = this.unitDigits.length
     const dn = new this.DecimalClass(typeof num === 'bigint' ? num.toString() : num)
     const isNegative = dn.isNegative()
-    let absDn = isNegative ? dn.abs() : dn
+    let digitProduct = new this.DecimalClass(1)
+    const initAbsDn = isNegative ? dn.abs() : dn
+    let absDn = initAbsDn
     let i = 0
     while (i < unitDigitsLen) {
       const digit = this.unitDigits[i]
-      if (absDn.lt(digit * this.threshold)) {
-        break
+      if (fractionDigits === undefined) {
+        if (absDn.lt(digit * this.threshold)) {
+          break
+        }
+      } else {
+        if (
+          new this.DecimalClass(this.formatNumber(absDn, fractionDigits)).lt(digit * this.threshold)
+        ) {
+          break
+        }
       }
-      absDn = absDn.dividedBy(digit)
+      digitProduct = digitProduct.times(digit)
+      absDn = initAbsDn.dividedBy(digitProduct)
       i++
     }
     const result = isNegative ? absDn.neg() : absDn
@@ -64,7 +78,7 @@ export class SmartUnitPrecision<U extends string = string> extends SmartUnitBase
       num: n,
       decimal: result,
       unit: this.unitNames[i],
-      numStr: this.formatNumber(result, this.fractionDigits),
+      numStr: this.formatNumber(result, fractionDigits),
     }
   }
 
@@ -77,7 +91,7 @@ export class SmartUnitPrecision<U extends string = string> extends SmartUnitBase
    * @returns The formatted string with number and unit
    */
   format(num: NumPrecision, fractionDigits: FractionDigits = this.fractionDigits): string {
-    const { decimal, unit } = this.getUnit(num)
+    const { decimal, unit } = this.getUnit(num, fractionDigits)
     const formatted = this.formatNumber(decimal, fractionDigits)
     return `${formatted}${this.convert ? this.convert(unit) : unit}`
   }
